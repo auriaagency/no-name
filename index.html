@@ -64,10 +64,10 @@
     position:relative;z-index:2;height:100%;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:clamp(24px,5vh,48px);
-    padding:max(32px,env(safe-area-inset-top)) 20px calc(max(24px,env(safe-area-inset-bottom)) + 48px);
+    padding:24px;
     text-align:center;
   }
-  .logo-wrap{position:relative;width:min(32vw,130px);aspect-ratio:1}
+  .logo-wrap{position:relative;width:min(56vw,260px);aspect-ratio:1}
   .logo-wrap::before{
     content:"";position:absolute;inset:-25%;border-radius:50%;
     background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);
@@ -148,7 +148,7 @@
   /* tablet+ */
   @media (min-width:768px){
     .eyebrow{font-size:13px}
-    .logo-wrap{width:110px}
+    .logo-wrap{width:300px}
     h1{font-size:4rem}
     h1 .line{display:inline-block}
     h1 .line:first-child{margin-right:.28em}
@@ -192,73 +192,17 @@
 
 <main>
   <div class="logo-wrap" id="logo">
-    <img class="logo" src="assets/imgs/NO-NAME-LOGO-BRANCO.png" alt="No Name" width="190" height="190" decoding="async">
+    <img class="logo" src="assets/imgs/NO-NAME-LOGO-BRANCO.png" alt="No Name" width="260" height="260" decoding="async">
   </div>
 
-  <p class="eyebrow" id="eyebrow">Algo novo está chegando</p>
-
-  <h1 id="title" aria-label="Em breve">
-    <span class="line" aria-hidden="true"><span class="ch">E</span><span class="ch">m</span></span>
-    <span class="line" aria-hidden="true"><span class="ch">B</span><span class="ch">r</span><span class="ch">e</span><span class="ch">v</span><span class="ch">e</span></span>
-  </h1>
-
-  <div class="count" id="count" role="timer" aria-live="off">
-    <div class="cell"><span class="num" data-u="d">00</span><span class="lbl">Dias</span></div>
-    <div class="cell"><span class="num" data-u="h">00</span><span class="lbl">Horas</span></div>
-    <div class="cell"><span class="num" data-u="m">00</span><span class="lbl">Min</span></div>
-    <div class="cell"><span class="num" data-u="s">00</span><span class="lbl">Seg</span></div>
-  </div>
-
-  <p class="date" id="date">01 · 02</p>
 </main>
 
-<div class="marquee" aria-hidden="true">
-  <div class="marquee-track" id="mq"><div class="mq-group"><span>Em breve</span><span>No Name</span></div></div>
-</div>
 
-<noscript><p style="position:relative;z-index:3;text-align:center">Em breve — 1 de fevereiro.</p></noscript>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script>
 (function(){
-  /* ===== Marquee infinito: repete o grupo até cobrir a tela, depois duplica p/ loop sem emenda ===== */
-  (function(){
-    var track = document.getElementById('mq');
-    var g = track.firstElementChild;
-    var base = g.innerHTML;
-    var guard = 0;
-    while (g.offsetWidth < window.innerWidth && guard++ < 50) g.insertAdjacentHTML('beforeend', base);
-    track.appendChild(g.cloneNode(true));
-  })();
-
-  /* ===== Contador: próximo 1º de fevereiro, 00:00 (horário local) ===== */
-  var now = new Date();
-  var year = now.getFullYear();
-  var target = new Date(year, 1, 1, 0, 0, 0);
-  if (target <= now) target = new Date(year + 1, 1, 1, 0, 0, 0);
-  document.getElementById('date').textContent = '01 · 02 · ' + target.getFullYear();
-
-  var els = {};
-  document.querySelectorAll('.num').forEach(function(n){ els[n.dataset.u] = n; });
-  var last = {};
-  var pad = function(n){ return String(n).padStart(2,'0'); };
   var hasGsap = typeof gsap !== 'undefined';
-
-  function set(u, v){
-    if (last[u] === v) return;
-    last[u] = v;
-    els[u].textContent = v;
-    if (hasGsap) gsap.fromTo(els[u], {y:-10, opacity:0}, {y:0, opacity:1, duration:.4, ease:'power3.out'});
-  }
-  function tick(){
-    var diff = Math.max(0, target - new Date());
-    var s = Math.floor(diff/1000);
-    set('d', pad(Math.floor(s/86400)));
-    set('h', pad(Math.floor(s%86400/3600)));
-    set('m', pad(Math.floor(s%3600/60)));
-    set('s', pad(s%60));
-  }
-  tick(); setInterval(tick, 1000);
 
   if (!hasGsap) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -322,11 +266,7 @@
 
   /* ===== Entrada ===== */
   var tl = gsap.timeline({defaults:{ease:'power3.out'}});
-  tl.from('#logo', {opacity:0, scale:.6, duration:1.2, ease:'back.out(1.6)'})
-    .from('#eyebrow', {opacity:0, y:10, duration:.8}, '-=.6')
-    .from('.ch', {yPercent:110, rotate:6, opacity:0, duration:.9, stagger:.06}, '-=.5')
-    .from('.cell', {opacity:0, y:30, scale:.9, duration:.8, stagger:.1}, '-=.5')
-    .from('#date', {opacity:0, duration:.8}, '-=.3');
+  tl.from('#logo', {opacity:0, scale:.6, duration:1.4, ease:'back.out(1.6)'});
 
   if (reduce) return;
 
