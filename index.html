@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No Name — Em breve</title>
+<meta name="description" content="No Name. Algo novo está chegando.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/imgs/NO-NAME-LOGO-BRANCO.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000;
+    --fg:#fff;
+    --dim:rgba(255,255,255,.55);
+    --glow:0 0 4px #fff,0 0 12px rgba(255,255,255,.8),0 0 32px rgba(255,255,255,.45),0 0 70px rgba(255,255,255,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--fg);
+    font-family:'Space Grotesk',system-ui,-apple-system,sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== Fundo: blobs ===== */
+  .stage{position:fixed;inset:0;overflow:hidden;z-index:0}
+  .goo{position:absolute;inset:0;filter:url(#goo);}
+  .blob{
+    position:absolute;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff 0%,#d9d9d9 35%,#6b6b6b 100%);
+    will-change:transform;
+    opacity:.9;
+  }
+  .glow-layer{position:absolute;inset:0;filter:blur(60px);opacity:.35;mix-blend-mode:screen}
+  .glow-layer .blob{background:#fff;opacity:.5}
+
+  /* vinheta + grão */
+  .vignette{position:absolute;inset:0;background:
+    radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,rgba(0,0,0,.88) 55%,#000 100%);
+    pointer-events:none}
+  .grain{
+    position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none;opacity:.12;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation:grain 1s steps(6) infinite;
+  }
+  @keyframes grain{
+    0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}
+    60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}
+  }
+  .grid{
+    position:absolute;inset:0;pointer-events:none;opacity:.07;
+    background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);
+            mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);
+  }
+
+  /* ===== Conteúdo (mobile-first) ===== */
+  main{
+    position:relative;z-index:2;height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(24px,5vh,48px);
+    padding:max(32px,env(safe-area-inset-top)) 20px calc(max(24px,env(safe-area-inset-bottom)) + 48px);
+    text-align:center;
+  }
+  .logo-wrap{position:relative;width:min(32vw,130px);aspect-ratio:1}
+  .logo-wrap::before{
+    content:"";position:absolute;inset:-25%;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);
+    filter:blur(10px);animation:pulse 4s ease-in-out infinite;
+  }
+  .logo{
+    position:relative;width:100%;height:100%;object-fit:contain;
+    filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 22px rgba(255,255,255,.55));
+  }
+  @keyframes pulse{0%,100%{opacity:.6;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+
+  .eyebrow{
+    font-size:12px;font-weight:500;letter-spacing:.42em;text-transform:uppercase;color:var(--dim);
+  }
+  h1{
+    font-weight:700;line-height:.95;text-transform:uppercase;letter-spacing:-.02em;
+    font-size:clamp(2.6rem,14vw,4.5rem);
+    padding:.1em .3em;
+    color:var(--fg);text-shadow:var(--glow);
+    animation:flicker 7s infinite;
+  }
+  h1 .line{display:block}
+  h1 .ch{display:inline-block;will-change:transform}
+  @keyframes flicker{
+    0%,18%,22%,62%,64%,100%{opacity:1;text-shadow:var(--glow)}
+    20%,63%{opacity:.82;text-shadow:0 0 3px #fff,0 0 8px rgba(255,255,255,.5)}
+  }
+
+  /* contador */
+  .count{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:520px;
+  }
+  .cell{
+    position:relative;padding:14px 4px 12px;border-radius:18px;
+    border:1px solid rgba(255,255,255,.55);
+    background:rgba(255,255,255,.04);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 0 10px rgba(255,255,255,.25),inset 0 0 14px rgba(255,255,255,.07);
+    overflow:hidden;
+  }
+  .cell::after{ /* brilho que varre */
+    content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);
+    animation:sweep 5s ease-in-out infinite;
+  }
+  .cell:nth-child(2)::after{animation-delay:.4s}.cell:nth-child(3)::after{animation-delay:.8s}.cell:nth-child(4)::after{animation-delay:1.2s}
+  @keyframes sweep{0%{left:-60%}45%,100%{left:130%}}
+  .num{
+    display:block;font-weight:700;font-variant-numeric:tabular-nums;
+    font-size:clamp(1.7rem,9vw,3.2rem);line-height:1;text-shadow:0 0 12px rgba(255,255,255,.7);
+  }
+  .lbl{
+    display:block;margin-top:8px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);font-weight:500;
+  }
+  .date{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+
+  /* faixa em movimento */
+  .marquee{
+    position:fixed;left:0;right:0;bottom:0;z-index:2;overflow:hidden;white-space:nowrap;
+    padding-bottom:env(safe-area-inset-bottom);
+    border-top:1px solid rgba(255,255,255,.18);
+    background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    pointer-events:none;
+  }
+  .mq-group{display:inline-flex;flex:none}
+  .marquee-track{display:inline-flex;animation:marquee 22s linear infinite;padding:8px 0}
+  .marquee span{
+    font-size:11px;letter-spacing:.35em;text-transform:uppercase;padding-right:2.2em;
+    color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.8);
+  }
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+  /* telas altas e pequenas (ex.: celulares compactos) */
+  @media (max-height:640px){
+    .logo-wrap{width:min(24vw,90px)}
+    .eyebrow{display:none}
+  }
+  /* tablet+ */
+  @media (min-width:768px){
+    .eyebrow{font-size:13px}
+    .logo-wrap{width:110px}
+    h1{font-size:4rem}
+    h1 .line{display:inline-block}
+    h1 .line:first-child{margin-right:.28em}
+    .count{gap:16px;max-width:400px}
+    .cell{padding:16px 6px 14px;border-radius:16px}
+    .num{font-size:2.2rem}
+    .lbl{font-size:10px}
+    .marquee span{font-size:12px}
+  }
+  @media (min-width:1200px){
+    h1{font-size:4.5rem}
+    .count{max-width:440px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important}
+  }
+  noscript{position:relative;z-index:3}
+</style>
+</head>
+<body>
+
+<!-- filtro gooey (metaballs) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="b"/>
+      <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/>
+      <feGaussianBlur in="g" stdDeviation="1.2"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="stage" aria-hidden="true">
+  <div class="glow-layer" id="glow"></div>
+  <div class="goo" id="goo"></div>
+  <div class="grid"></div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+</div>
+
+<main>
+  <div class="logo-wrap" id="logo">
+    <img class="logo" src="assets/imgs/NO-NAME-LOGO-BRANCO.png" alt="No Name" width="190" height="190" decoding="async">
+  </div>
+
+  <p class="eyebrow" id="eyebrow">Algo novo está chegando</p>
+
+  <h1 id="title" aria-label="Em breve">
+    <span class="line" aria-hidden="true"><span class="ch">E</span><span class="ch">m</span></span>
+    <span class="line" aria-hidden="true"><span class="ch">B</span><span class="ch">r</span><span class="ch">e</span><span class="ch">v</span><span class="ch">e</span></span>
+  </h1>
+
+  <div class="count" id="count" role="timer" aria-live="off">
+    <div class="cell"><span class="num" data-u="d">00</span><span class="lbl">Dias</span></div>
+    <div class="cell"><span class="num" data-u="h">00</span><span class="lbl">Horas</span></div>
+    <div class="cell"><span class="num" data-u="m">00</span><span class="lbl">Min</span></div>
+    <div class="cell"><span class="num" data-u="s">00</span><span class="lbl">Seg</span></div>
+  </div>
+
+  <p class="date" id="date">01 · 02</p>
+</main>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="mq"><div class="mq-group"><span>Em breve</span><span>No Name</span></div></div>
+</div>
+
+<noscript><p style="position:relative;z-index:3;text-align:center">Em breve — 1 de fevereiro.</p></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+(function(){
+  /* ===== Marquee infinito: repete o grupo até cobrir a tela, depois duplica p/ loop sem emenda ===== */
+  (function(){
+    var track = document.getElementById('mq');
+    var g = track.firstElementChild;
+    var base = g.innerHTML;
+    var guard = 0;
+    while (g.offsetWidth < window.innerWidth && guard++ < 50) g.insertAdjacentHTML('beforeend', base);
+    track.appendChild(g.cloneNode(true));
+  })();
+
+  /* ===== Contador: próximo 1º de fevereiro, 00:00 (horário local) ===== */
+  var now = new Date();
+  var year = now.getFullYear();
+  var target = new Date(year, 1, 1, 0, 0, 0);
+  if (target <= now) target = new Date(year + 1, 1, 1, 0, 0, 0);
+  document.getElementById('date').textContent = '01 · 02 · ' + target.getFullYear();
+
+  var els = {};
+  document.querySelectorAll('.num').forEach(function(n){ els[n.dataset.u] = n; });
+  var last = {};
+  var pad = function(n){ return String(n).padStart(2,'0'); };
+  var hasGsap = typeof gsap !== 'undefined';
+
+  function set(u, v){
+    if (last[u] === v) return;
+    last[u] = v;
+    els[u].textContent = v;
+    if (hasGsap) gsap.fromTo(els[u], {y:-10, opacity:0}, {y:0, opacity:1, duration:.4, ease:'power3.out'});
+  }
+  function tick(){
+    var diff = Math.max(0, target - new Date());
+    var s = Math.floor(diff/1000);
+    set('d', pad(Math.floor(s/86400)));
+    set('h', pad(Math.floor(s%86400/3600)));
+    set('m', pad(Math.floor(s%3600/60)));
+    set('s', pad(s%60));
+  }
+  tick(); setInterval(tick, 1000);
+
+  if (!hasGsap) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== Blobs ===== */
+  var gooEl = document.getElementById('goo');
+  var glowEl = document.getElementById('glow');
+  var small = window.innerWidth < 768;
+  var count = small ? 6 : 10;
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var blobs = [];
+
+  for (var i = 0; i < count; i++){
+    var size = gsap.utils.random(small ? 70 : 110, small ? 190 : 320);
+    var b = document.createElement('div');
+    b.className = 'blob';
+    b.style.width = b.style.height = size + 'px';
+    b.style.left = '0'; b.style.top = '0';
+    gooEl.appendChild(b);
+    var g = b.cloneNode(); glowEl.appendChild(g);
+    blobs.push({el:b, glow:g, size:size});
+  }
+
+  blobs.forEach(function(o){
+    var x = gsap.utils.random(-o.size/2, vw - o.size/2);
+    var y = gsap.utils.random(-o.size/2, vh - o.size/2);
+    gsap.set([o.el,o.glow], {x:x, y:y, scale:0});
+    gsap.to([o.el,o.glow], {scale:1, duration:1.8, ease:'elastic.out(1,.6)', delay:gsap.utils.random(0,.8)});
+    if (reduce) return;
+    (function wander(){
+      var nx = gsap.utils.random(-o.size*.4, vw - o.size*.6);
+      var ny = gsap.utils.random(-o.size*.4, vh - o.size*.6);
+      gsap.to([o.el,o.glow], {
+        x:nx, y:ny, duration:gsap.utils.random(9,18), ease:'sine.inOut', onComplete:wander
+      });
+      gsap.to([o.el,o.glow], {
+        scaleX:gsap.utils.random(.8,1.25), scaleY:gsap.utils.random(.8,1.25),
+        duration:gsap.utils.random(3,6), ease:'sine.inOut', yoyo:true, repeat:-1, overwrite:false
+      });
+    })();
+  });
+
+  /* Blob que segue o dedo/mouse (efeito "fluido") */
+  var cursor = document.createElement('div');
+  cursor.className = 'blob';
+  cursor.style.width = cursor.style.height = (small ? 90 : 130) + 'px';
+  cursor.style.left = cursor.style.top = '0';
+  gooEl.appendChild(cursor);
+  var cw = (small ? 90 : 130)/2;
+  gsap.set(cursor, {x:vw/2 - cw, y:vh/2 - cw});
+  var cx = gsap.quickTo(cursor, 'x', {duration:1.1, ease:'power3.out'});
+  var cy = gsap.quickTo(cursor, 'y', {duration:1.1, ease:'power3.out'});
+  function move(e){
+    var p = e.touches ? e.touches[0] : e;
+    cx(p.clientX - cw); cy(p.clientY - cw);
+  }
+  window.addEventListener('pointermove', move, {passive:true});
+  window.addEventListener('touchmove', move, {passive:true});
+
+  window.addEventListener('resize', function(){ vw = innerWidth; vh = innerHeight; });
+
+  /* ===== Entrada ===== */
+  var tl = gsap.timeline({defaults:{ease:'power3.out'}});
+  tl.from('#logo', {opacity:0, scale:.6, duration:1.2, ease:'back.out(1.6)'})
+    .from('#eyebrow', {opacity:0, y:10, duration:.8}, '-=.6')
+    .from('.ch', {yPercent:110, rotate:6, opacity:0, duration:.9, stagger:.06}, '-=.5')
+    .from('.cell', {opacity:0, y:30, scale:.9, duration:.8, stagger:.1}, '-=.5')
+    .from('#date', {opacity:0, duration:.8}, '-=.3');
+
+  if (reduce) return;
+
+  /* flutuar do logo */
+  gsap.to('#logo', {y:-8, duration:3, ease:'sine.inOut', yoyo:true, repeat:-1});
+
+  /* parallax suave do conteúdo (mouse) + giroscópio no mobile */
+  var main = document.querySelector('main');
+  var mx = gsap.quickTo(main, 'x', {duration:1.2, ease:'power2.out'});
+  var my = gsap.quickTo(main, 'y', {duration:1.2, ease:'power2.out'});
+  window.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'touch') return;
+    mx((e.clientX / vw - .5) * -16); my((e.clientY / vh - .5) * -16);
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>
